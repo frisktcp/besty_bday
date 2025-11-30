@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Main Page</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: sans-serif;
+      background: linear-gradient(to right, rgba(255,90,90,0.65), rgba(255,240,140,0.55));
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Floating hearts & stars */
+    .float {
+      position: fixed;
+      font-size: 32px;
+      opacity: 0.8;
+      animation: floatUp 6s infinite ease-in-out;
+      z-index: 5;
+      pointer-events: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(50px) scale(1); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.3); opacity: 0; }
+    }
+
+    /* BUTTONS (Opposite color logic) */
+    .play-btn {
+      margin: 40px auto;
+      width: 260px;
+      height: 110px;
+      border-radius: 35px;
+      background: #ffe38a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 40px;
+      font-weight: bold;
+      border: 4px solid black;
+    }
+
+    .cards {
+      display: flex;
+      justify-content: center;
+      gap: 60px;
+      margin-top: 100px; /* pushed down for more space */
+    }
+
+    .card {
+      width: 300px; /* larger */
+      height: 190px; /* larger */
+      border-radius: 35px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 40px;
+      font-weight: bold;
+      background: #ff9a9a;
+      border: 4px solid black;
+    }
+
+    /* Interactivity */
+    .clickable {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .clickable:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 15px rgba(0,0,0,0.4);
+    }
+    .clickable:active {
+      transform: scale(0.95);
+    }
+
+    /* Ripple */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleEffect 0.5s linear;
+      background: rgba(255,255,255,0.6);
+      pointer-events: none;
+    }
+    @keyframes rippleEffect {
+      to { transform: scale(5); opacity: 0; }
+    }
+
+    canvas{
+      position: fixed;
+      top:0;
+      left:0;
+      pointer-events:none;
+      z-index:9999;
+    }
+
+    .top-banner{
+      width:100%;
+      text-align:center;
+      font-size:24px;
+      font-weight:bold;
+      color:red;
+      padding:10px 0;
+      z-index:10;
+      position:relative;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-banner">happy birthday !!!</div>
+
+  <div class="play-btn clickable" onclick="navigate(event, 'play.html')">Play</div>
+
+  <div class="cards">
+    <div class="card clickable" onclick="navigate(event, 'library.html')">library</div>
+    <div class="card clickable" onclick="navigate(event, 'memories.html')">memories</div>
+    <div class="card clickable" onclick="navigate(event, 'simping.html')">simping</div>
+  </div>
+
+  <!-- Floating elements -->
+  <script>
+    const icons = ['❤', '⭐'];
+    function spawnFloat() {
+      const el = document.createElement('div');
+      el.classList.add('float');
+      el.innerText = icons[Math.floor(Math.random()*icons.length)];
+      el.style.left = Math.random()*100+'vw';
+      el.style.animationDuration = (5 + Math.random()*4)+'s';
+      document.body.appendChild(el);
+      setTimeout(()=> el.remove(), 7000);
+    }
+    setInterval(spawnFloat, 800);
+  </script>
+
+  <audio id="confettiSound" src="suprise.wav"></audio>
+  <audio id="birthdaySong" src="happy birthday.wav"></audio>
+  <canvas id="confettiCanvas"></canvas>
+
+  <script>
+    function navigate(event, page) {
+      createRipple(event);
+      setTimeout(() => { window.location.href = page; }, 200);
+    }
+
+    function createRipple(event) {
+      const button = event.currentTarget;
+      const circle = document.createElement("span");
+      const diameter = Math.max(button.clientWidth, button.clientHeight);
+      const radius = diameter / 2;
+
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${event.clientX - button.offsetLeft - radius}px`;
+      circle.style.top = `${event.clientY - button.offsetTop - radius}px`;
+      circle.classList.add("ripple");
+
+      const ripple = button.getElementsByClassName("ripple")[0];
+      if (ripple) ripple.remove();
+
+      button.appendChild(circle);
+    }
+
+    // Confetti
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    for (let i = 0; i < 150; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: Math.random() * 6 + 4,
+        speed: Math.random() * 3 + 2,
+        color: `hsl(${Math.random()*360}, 100%, 60%)`
+      });
+    }
+
+    function update(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      particles.forEach(p=>{
+        p.y += p.speed;
+        if(p.y > canvas.height) p.y = -10;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x,p.y,p.size,p.size);
+      });
+      requestAnimationFrame(update);
+    }
+    update();
+
+    window.onload = () => {
+      document.getElementById('confettiSound').play();
+      const song = document.getElementById('birthdaySong');
+      song.loop = false;
+      song.play();
+    };
+
+    window.onbeforeunload = () => {
+      const song = document.getElementById('birthdaySong');
+      song.pause();
+      song.currentTime = 0;
+    };
+  </script>
+  <!-- Permanent scattered cartoon hearts & stars -->
+  <div class="static-icons">
+    <!-- 20 large random hearts & stars -->
+    <span class="icon" style="top:5%; left:8%; font-size:48px; color:red;">❤</span>
+    <span class="icon" style="top:12%; left:25%; font-size:50px; color:gold;">⭐</span>
+    <span class="icon" style="top:20%; left:40%; font-size:46px; color:red;">❤</span>
+    <span class="icon" style="top:28%; left:70%; font-size:52px; color:gold;">⭐</span>
+    <span class="icon" style="top:35%; left:15%; font-size:50px; color:red;">❤</span>
+    <span class="icon" style="top:45%; left:85%; font-size:48px; color:gold;">⭐</span>
+    <span class="icon" style="top:55%; left:5%; font-size:54px; color:red;">❤</span>
+    <span class="icon" style="top:62%; left:30%; font-size:52px; color:gold;">⭐</span>
+    <span class="icon" style="top:70%; left:60%; font-size:50px; color:red;">❤</span>
+    <span class="icon" style="top:80%; left:75%; font-size:56px; color:gold;">⭐</span>
+
+    <span class="icon" style="top:15%; left:60%; font-size:52px; color:red;">❤</span>
+    <span class="icon" style="top:25%; left:5%; font-size:48px; color:gold;">⭐</span>
+    <span class="icon" style="top:42%; left:50%; font-size:54px; color:red;">❤</span>
+    <span class="icon" style="top:52%; left:72%; font-size:50px; color:gold;">⭐</span>
+    <span class="icon" style="top:63%; left:18%; font-size:48px; color:red;">❤</span>
+    <span class="icon" style="top:73%; left:35%; font-size:52px; color:gold;">⭐</span>
+    <span class="icon" style="top:82%; left:48%; font-size:50px; color:red;">❤</span>
+    <span class="icon" style="top:88%; left:12%; font-size:56px; color:gold;">⭐</span>
+    <span class="icon" style="top:90%; left:88%; font-size:54px; color:red;">❤</span>
+    <span class="icon" style="top:3%; left:88%; font-size:50px; color:gold;">⭐</span>
+  </div>
+
+</body>
+</html>

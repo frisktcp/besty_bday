@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Star Runner</title>
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background: #98d8f4;
+        font-family: Arial, sans-serif;
+    }
+
+    #scoreBox {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        padding: 10px 20px;
+        background: #6d89b8;
+        border: 4px solid black;
+        font-size: 22px;
+    }
+
+    #backButton {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        padding: 15px 40px;
+        font-size: 24px;
+        background: #c1ff60;
+        border: 4px solid black;
+        cursor: pointer;
+    }
+
+    canvas {
+        display: block;
+    }
+</style>
+</head>
+<body>
+
+<div id="scoreBox">Score: <span id="score">0</span></div>
+<button id="backButton" onclick="window.location.href='index.html'">Go Back</button>
+
+<canvas id="gameCanvas"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// ----- LOAD IMAGES -----
+const starImg = new Image();
+starImg.src = "star.png";
+
+const mushroomImg = new Image();
+mushroomImg.src = "mushroom.png";
+
+const cloudImg = new Image();
+cloudImg.src = "cloud.png";
+
+const groundImg = new Image();
+groundImg.src = "ground.png";
+
+// ----- GAME VARIABLES -----
+let starY = canvas.height - 250;
+let starX = 150;
+let velocityY = 0;
+let jumping = false;
+const gravity = 1.1;
+
+let mushroomX = canvas.width;
+let score = 0;
+
+let clouds = [
+    { x: 600, y: 200 },
+    { x: 1200, y: 150 }
+];
+
+// ----- INPUT -----
+document.addEventListener("keydown", () => {
+    if (!jumping) {
+        velocityY = -25;
+        jumping = true;
+    }
+});
+
+// ----- GAME LOOP -----
+function gameLoop() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    // Draw ground
+    ctx.drawImage(groundImg, 0, canvas.height - 120, canvas.width, 150);
+
+    // Draw star
+    ctx.drawImage(starImg, starX, starY, 150, 150);
+
+    // Apply gravity
+    starY += velocityY;
+    velocityY += gravity;
+
+    if (starY > canvas.height - 250) {
+        starY = canvas.height - 250;
+        jumping = false;
+    }
+
+    // Move mushroom
+    mushroomX -= 10;
+    if (mushroomX < -150) {
+        mushroomX = canvas.width + Math.random() * 500;
+        score++;
+        document.getElementById("score").textContent = score;
+    }
+
+    // Draw mushroom
+    ctx.drawImage(mushroomImg, mushroomX, canvas.height - 230, 130, 130);
+
+    // Collision detection
+    if (starX + 120 > mushroomX &&
+        starX < mushroomX + 100 &&
+        starY + 120 > canvas.height - 230) {
+
+        alert("Game Over! Score: " + score);
+        window.location.reload();
+    }
+
+    // Move clouds
+    clouds.forEach(c => {
+        c.x -= 3;
+        if (c.x < -200) c.x = canvas.width + Math.random() * 300;
+        ctx.drawImage(cloudImg, c.x, c.y, 200, 120);
+    });
+
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>

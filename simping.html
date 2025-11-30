@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Simp Page</title>
+<style>
+    body {
+        margin: 0;
+        background: #ffc4d4;
+        font-family: Arial, sans-serif;
+        overflow-x: hidden;
+    }
+
+    .container {
+        display: flex;
+        justify-content: center;
+        gap: 60px;
+        padding: 60px 20px;
+        flex-wrap: wrap;
+    }
+
+    .card {
+        width: 260px;
+        cursor: pointer;
+        text-align: center;
+        font-size: 24px;
+        font-weight: bold;
+        user-select: none;
+        transition: transform 0.25s ease-in-out;
+    }
+
+    .card:hover {
+        transform: translateY(-10px) scale(1.05);
+    }
+
+    .card img {
+        width: 100%;
+        height: 360px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 4px solid black;
+        transition: transform 0.2s ease-in-out;
+    }
+
+    @keyframes heartbeat {
+        0% { transform: scale(1); }
+        30% { transform: scale(1.15); }
+        60% { transform: scale(0.95); }
+        100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-6px); }
+        50% { transform: translateX(6px); }
+        75% { transform: translateX(-6px); }
+        100% { transform: translateX(0); }
+    }
+
+    #nowPlaying {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #ffeff7;
+        padding: 12px 25px;
+        border: 3px solid black;
+        border-radius: 12px;
+        font-size: 22px;
+        font-weight: bold;
+        opacity: 0;
+        transition: opacity 0.4s ease-in-out;
+        pointer-events: none;
+    }
+
+    #stopBtn, #backBtn {
+        position: fixed;
+        bottom: 25px;
+        padding: 14px 25px;
+        font-size: 22px;
+        border: 3px solid black;
+        border-radius: 10px;
+        background: #ffffff;
+        cursor: pointer;
+    }
+
+    #stopBtn { right: 25px; }
+    #backBtn { left: 25px; }
+
+    #stopBtn:hover, #backBtn:hover {
+        background: #ffe3f0;
+    }
+</style>
+</head>
+<body>
+
+<div id="nowPlaying"></div>
+
+<button id="stopBtn" onclick="stopAll()">Stop All</button>
+<button id="backBtn" onclick="window.location.href='index.html'">Back</button>
+
+<div class="container">
+
+    <div class="card" onclick="playRandom('alastor', this)">
+        <img src="alastor card.jpg">
+        <div>Alastor</div>
+    </div>
+
+    <div class="card" onclick="playRandom('sebastian', this)">
+        <img src="sebby card.jpg">
+        <div>Sebastian</div>
+    </div>
+
+    <div class="card" onclick="playRandom('ranpo', this)">
+        <img src="ranpo card.jpg">
+        <div>Ranpo</div>
+    </div>
+
+</div>
+
+<script>
+/* ------------------------------------
+   SOUND LISTS
+------------------------------------*/
+const sounds = {
+    alastor: [new Audio("alastor1.mp3"), new Audio("alastor2.mp3"), new Audio("alastor3.mp3")],
+    sebastian: [new Audio("sebastian1.mp3"), new Audio("sebastian2.mp3"), new Audio("sebastian3.mp3")],
+    ranpo: [new Audio("ranpo1.mp3"), new Audio("ranpo2.mp3"), new Audio("ranpo3.mp3")]
+};
+
+/* TRACK LAST PLAYED INDEX TO AVOID REPEATS */
+const lastPlayed = {
+    alastor: null,
+    sebastian: null,
+    ranpo: null
+};
+
+/* ------------------------------------
+   STOP ALL AUDIO
+------------------------------------*/
+function stopAll() {
+    Object.values(sounds).flat().forEach(a => { 
+        a.pause(); 
+        a.currentTime = 0; 
+    });
+    showPopup("Stopped all audio");
+}
+
+/* ------------------------------------
+   POPUP
+------------------------------------*/
+function showPopup(text) {
+    const popup = document.getElementById("nowPlaying");
+    popup.textContent = text;
+    popup.style.opacity = 1;
+    clearTimeout(window.fadeTimer);
+    window.fadeTimer = setTimeout(() => popup.style.opacity = 0, 1500);
+}
+
+/* ------------------------------------
+   CARD ANIMATION
+------------------------------------*/
+function animateCard(card) {
+    const img = card.querySelector("img");
+    const useHeartbeat = Math.random() < 0.5;
+    img.style.animation = useHeartbeat ? "heartbeat 0.6s" : "shake 0.4s";
+    setTimeout(() => img.style.animation = "", 700);
+}
+
+/* ------------------------------------
+   MAIN NON-REPEAT RANDOM PLAYER
+------------------------------------*/
+function playRandom(character, card) {
+
+    stopAll();
+
+    const list = sounds[character];
+
+    let choice;
+    do {
+        choice = Math.floor(Math.random() * list.length);
+    } while (choice === lastPlayed[character]);
+
+    lastPlayed[character] = choice;
+
+    animateCard(card);
+    showPopup(`Now playing: ${character}`);
+    list[choice].play();
+}
+</script>
+
+</body>
+</html>
